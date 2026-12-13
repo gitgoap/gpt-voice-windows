@@ -181,6 +181,18 @@ namespace GPTVoiceWindows
             }
         }
 
+        internal static void StyleCaption(IntPtr window, Palette colors)
+        {
+            int dark = colors.Dark && !SystemInformation.HighContrast ? 1 : 0;
+            if (DwmSetWindowAttribute(window, 20, ref dark, sizeof(int)) != 0)
+                DwmSetWindowAttribute(window, 19, ref dark, sizeof(int));
+            if (SystemInformation.HighContrast) return;
+            int background = System.Drawing.ColorTranslator.ToWin32(colors.Rail);
+            int foreground = System.Drawing.ColorTranslator.ToWin32(colors.Text);
+            DwmSetWindowAttribute(window, 35, ref background, sizeof(int));
+            DwmSetWindowAttribute(window, 36, ref foreground, sizeof(int));
+        }
+
         internal static void Copy(string text)
         {
             Clipboard.SetDataObject(new DataObject(DataFormats.UnicodeText, text), true, 3, 20);
@@ -269,5 +281,6 @@ namespace GPTVoiceWindows
         [DllImport("user32.dll")] private static extern short GetAsyncKeyState(int key);
         [DllImport("user32.dll")] private static extern uint SendInput(uint count, Input[] inputs, int size);
         [DllImport("kernel32.dll")] private static extern uint GetCurrentProcessId();
+        [DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
     }
 }

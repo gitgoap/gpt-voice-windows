@@ -5,41 +5,10 @@ using System.Windows.Forms;
 
 namespace GPTVoiceWindows
 {
-    internal sealed class Palette
-    {
-        internal static readonly string[] Accents = { "Graphite", "Blue", "Violet", "Rose", "Amber", "Green", "Teal" };
-        private static readonly int[] AccentColors = { 0x20262e, 0x2563eb, 0x7c3aed, 0xbe123c, 0x9a4606, 0x18743b, 0x0f766e };
-        private static readonly int[] DarkAccentColors = { 0xeceff4, 0x8bb6ff, 0xc0a5ff, 0xff8fa9, 0xffc068, 0x7adca1, 0x62d7c8 };
-        internal readonly Color Page, Surface, Text, Muted, Border, Accent, OnAccent;
-
-        internal Palette(Preferences preferences)
-        {
-            bool dark = preferences.Theme == 2 || (preferences.Theme == 0 && Windows.SystemDark);
-            if (SystemInformation.HighContrast)
-            {
-                Page = Surface = SystemColors.Window;
-                Text = Muted = Border = SystemColors.WindowText;
-                Accent = SystemColors.Highlight;
-                OnAccent = SystemColors.HighlightText;
-                return;
-            }
-            int accent = Math.Max(0, Math.Min(Accents.Length - 1, preferences.Accent));
-            Page = From(dark ? 0x171b21 : 0xf2f4f8);
-            Surface = From(dark ? 0x222831 : 0xffffff);
-            Text = From(dark ? 0xf0f3f8 : 0x20262e);
-            Muted = From(dark ? 0xb9c3d0 : 0x505c6b);
-            Border = From(dark ? 0x454e5b : 0xd2d8e1);
-            Accent = From(dark ? DarkAccentColors[accent] : AccentColors[accent]);
-            OnAccent = dark ? From(0x171b21) : Color.White;
-        }
-
-        private static Color From(int rgb) { return Color.FromArgb(unchecked((int)0xff000000) | rgb); }
-    }
-
     internal sealed class RecordingPill : Form
     {
-        private readonly Button stop = new Button();
-        private readonly Button cancel = new Button();
+        private readonly VoiceButton stop = new VoiceButton { Tag = "primary" };
+        private readonly VoiceButton cancel = new VoiceButton();
         private readonly Timer noticeTimer = new Timer { Interval = 2800 };
         private readonly Font type = new Font("Segoe UI Semibold", 10);
         private Palette palette;
@@ -56,18 +25,16 @@ namespace GPTVoiceWindows
             StartPosition = FormStartPosition.Manual;
             DoubleBuffered = true;
             Text = "GPT Voice recording";
-            stop.Text = "Stop";
+            stop.Text = "■";
+            stop.AccessibleName = "Stop recording and transcribe";
             cancel.Text = "×";
             cancel.AccessibleName = "Cancel recording or transcription";
             stop.Click += delegate { stopAction(); };
             cancel.Click += delegate { cancelAction(); };
-            foreach (var button in new[] { stop, cancel })
+            foreach (var button in new[] { cancel, stop })
             {
-                button.FlatStyle = FlatStyle.Flat;
-                button.FlatAppearance.BorderSize = 0;
                 button.Font = type;
                 button.TabStop = false;
-                button.Cursor = Cursors.Hand;
                 Controls.Add(button);
             }
             noticeTimer.Tick += delegate { Clear(); };
@@ -98,22 +65,23 @@ namespace GPTVoiceWindows
             label = text;
             level = 0;
             BackColor = palette.Surface;
-            stop.BackColor = palette.Accent;
-            stop.ForeColor = palette.OnAccent;
-            cancel.BackColor = palette.Surface;
-            cancel.ForeColor = palette.Text;
+            foreach (var button in new[] { cancel, stop })
+            {
+                button.Colors = palette;
+                button.BackColor = palette.Surface;
+            }
             stop.Visible = recording;
             cancel.Visible = recording || sending;
             var screen = target == IntPtr.Zero ? Screen.FromPoint(Cursor.Position) : Screen.FromHandle(target);
             var work = screen.WorkingArea;
             float ratio = ScaleFor(target);
-            int width = (int)(310 * ratio), height = (int)(56 * ratio), inset = (int)(16 * ratio);
+            int width = (int)(238 * ratio), height = (int)(46 * ratio), inset = (int)(16 * ratio);
             Bounds = new Rectangle(work.Left + (work.Width - width) / 2,
                 preferences.BottomPill ? work.Bottom - height - inset : work.Top + inset, width, height);
-            stop.SetBounds(width - (int)(108 * ratio), (int)(10 * ratio), (int)(61 * ratio), (int)(36 * ratio));
-            cancel.SetBounds(width - (int)(42 * ratio), (int)(10 * ratio), (int)(32 * ratio), (int)(36 * ratio));
+            stop.SetBounds(width - (int)(42 * ratio), (int)(9 * ratio), (int)(28 * ratio), (int)(28 * ratio));
+            cancel.SetBounds(width - (int)((recording ? 76 : 42) * ratio), (int)(9 * ratio), (int)(28 * ratio), (int)(28 * ratio));
             var previousRegion = Region;
-            using (var shape = Outline(width, height)) Region = new Region(shape);
+            using (var shape = VoiceShape.Rounded(new Rectangle(0, 0, width, height), height / 2f)) Region = new Region(shape);
             if (previousRegion != null) previousRegion.Dispose();
             if (!Visible) Show();
             Invalidate();
@@ -142,34 +110,16 @@ namespace GPTVoiceWindows
             if (palette == null) return;
             var g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            float ratio = Height / 56f;
-            using (var outline = Outline(Width - 1, Height - 1))
+            float ratio = Height / 46f;
+            using (var outline = VoiceShape.Rounded(new RectangleF(.5f, .5f, Width - 1, Height - 1), Height / 2f))
             using (var pen = new Pen(palette.Border)) g.DrawPath(pen, outline);
-            using (var fill = new SolidBrush(palette.Accent))
-            {
-                if (measuring)
-                {
-                    for (int i = 0; i < 7; i++)
-                    {
-                        float bar = (4 + 28 * Math.Min(1, level * 7 / (i + 2))) * ratio;
-                        g.FillRectangle(fill, (18 + i * 7) * ratio, (Height - bar) / 2, 4 * ratio, bar);
-                    }
-                }
-                else g.FillEllipse(fill, 18 * ratio, (Height - 8 * ratio) / 2, 8 * ratio, 8 * ratio);
-            }
-            int left = (int)((measuring ? 78 : 37) * ratio);
-            TextRenderer.DrawText(g, label, type, new Rectangle(left, 0, Width - left - (cancel.Visible ? 45 : 14), Height),
+            using (var fill = new SolidBrush(measuring ? palette.Record : palette.AccentInk))
+                g.FillEllipse(fill, 17 * ratio, (Height - 7 * ratio) / 2, 7 * ratio, 7 * ratio);
+            if (measuring) VoiceShape.Wave(g, 35 * ratio, Height / 2f, ratio, level, palette.AccentInk);
+            int left = (int)((measuring ? 69 : 34) * ratio);
+            int right = (int)((measuring ? 80 : cancel.Visible ? 45 : 14) * ratio);
+            TextRenderer.DrawText(g, label, type, new Rectangle(left, 0, Width - left - right, Height),
                 palette.Text, TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
-        }
-
-        private static GraphicsPath Outline(int width, int height)
-        {
-            var path = new GraphicsPath();
-            int diameter = height;
-            path.AddArc(0, 0, diameter, diameter, 90, 180);
-            path.AddArc(width - diameter, 0, diameter, diameter, 270, 180);
-            path.CloseFigure();
-            return path;
         }
 
         protected override void Dispose(bool disposing)
