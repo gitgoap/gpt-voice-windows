@@ -15,8 +15,10 @@
 
 **Requirements** — 64-bit Windows 11 or Windows 10 22H2, a microphone, internet access, and a ChatGPT account with access to transcription.
 
+**Install GPT Voice Windows directly.** Codex Desktop and Codex CLI are optional.
+
 1. Download **GPT-Voice-Windows-Setup.exe**. Open it and select **Install**, then **Finish**. Setup installs for your Windows user.
-2. GPT Voice can reuse your file-backed Codex session. If you need to connect, select **Sign in with ChatGPT** and finish in your browser. The app fetches the official Codex sign-in helper when it needs one.
+2. If GPT Voice finds an existing file-backed Codex session, it can reuse it. Otherwise, select **Sign in with ChatGPT**. GPT Voice downloads OpenAI’s sign-in helper if needed, then opens your browser to finish signing in.
 3. Select **Try a recording** in **Overview**. If Windows blocks recording, open **Microphone settings** and enable microphone access for desktop apps.
 
 To update, quit GPT Voice Windows from the tray and run the new setup. The installer is unsigned, so Windows may show a SmartScreen prompt.
