@@ -15,6 +15,7 @@ namespace GPTVoiceWindows
         private readonly Label intro = LabelOf("");
         private readonly Label account = LabelOf("");
         private readonly Label microphone = LabelOf("");
+        private readonly Label shortcutHelp = LabelOf("", "muted");
         private readonly Label feedback = LabelOf("");
         private readonly Label historyStatus = LabelOf("");
         private readonly Button signIn = ButtonOf("Sign in with ChatGPT");
@@ -34,7 +35,7 @@ namespace GPTVoiceWindows
         private readonly TableLayoutPanel historyPage;
         private bool showingHistory;
 
-        internal bool CapturingShortcut { get { return Visible && shortcut.Focused; } }
+        internal bool CapturingShortcut { get { return Visible && shortcut.Focused && shortcut.Capturing; } }
 
         internal SettingsWindow(LocalData data, Icon icon)
         {
@@ -123,23 +124,42 @@ namespace GPTVoiceWindows
             Append(sections, mic);
 
             var dictation = Card("Shortcut and paste");
-            Append(dictation, LabelOf("Select the shortcut field and press a new key combination.", "muted"));
+            Append(dictation, shortcutHelp);
             shortcut.Text = prefs.Shortcut.ToString();
             shortcut.AccessibleName = "Global dictation shortcut";
+            var change = ButtonOf("Change shortcut");
             var test = ButtonOf("Test shortcut", delegate { TestShortcut(); });
+            Action endCapture = () => {
+                shortcut.Capturing = false;
+                shortcut.Text = prefs.Shortcut.ToString();
+                UpdateShortcutHelp();
+            };
+            change.Click += delegate {
+                shortcut.Capturing = true;
+                shortcut.Text = "Press a new shortcut…";
+                UpdateShortcutHelp();
+                if (!shortcut.Focus()) endCapture();
+            };
+            shortcut.LostFocus += delegate { if (shortcut.Capturing) endCapture(); };
             shortcut.Change = key => {
                 if (SaveShortcut(key))
                 {
-                    shortcut.Text = prefs.Shortcut.ToString();
+                    endCapture();
                     UpdateIntro();
-                    test.Select();
+                    change.Select();
                 }
             };
-            shortcut.Escape = () => test.Select();
-            Append(dictation, Flow(shortcut, test));
-            Append(dictation, Check("Paste automatically into the active app", prefs.AutoPaste, value => {
+            shortcut.Escape = () => change.Select();
+            Append(dictation, Flow(shortcut, change, test));
+            Append(dictation, Flow(Check("Hold to talk", prefs.HoldToTalk, value => {
+                prefs.HoldToTalk = value;
+                UpdateShortcutHelp();
+                UpdateIntro();
+                SavePreferences();
+            }), Check("Paste automatically into the active app", prefs.AutoPaste, value => {
                 prefs.AutoPaste = value; SavePreferences();
-            }));
+            })));
+            UpdateShortcutHelp();
             Append(sections, dictation);
 
             var exercise = Card("Practice");
@@ -264,8 +284,16 @@ namespace GPTVoiceWindows
 
         private void UpdateIntro()
         {
-            intro.Text = prefs.SetupComplete ? "Press " + prefs.Shortcut + " to start or stop dictation." :
-                "Sign in, check your microphone, then try a recording.";
+            if (!prefs.SetupComplete) intro.Text = "Sign in, check your microphone, then try a recording.";
+            else if (prefs.HoldToTalk) intro.Text = "Hold " + prefs.Shortcut + " to talk. Release to transcribe.";
+            else intro.Text = "Press " + prefs.Shortcut + " to start or stop dictation.";
+        }
+
+        private void UpdateShortcutHelp()
+        {
+            shortcutHelp.Text = shortcut.Capturing ? "Use Ctrl, Alt, Shift or Win with another key. Esc cancels." :
+                prefs.HoldToTalk ? "Hold the shortcut to record. Release to transcribe." :
+                "Press once to record. Press again to transcribe.";
         }
 
         private void ChangedAppearance() { ApplyPalette(); SavePreferences(); }
@@ -366,12 +394,14 @@ namespace GPTVoiceWindows
         {
             internal Action<Shortcut> Change;
             internal Action Escape;
+            internal bool Capturing;
 
-            internal ShortcutBox() { ReadOnly = true; Width = 198; Margin = new Padding(3, 6, 9, 3); }
+            internal ShortcutBox() { ReadOnly = true; TabStop = false; Width = 198; Margin = new Padding(3, 6, 9, 3); }
 
             protected override bool ProcessCmdKey(ref Message message, Keys key)
             {
-                if (key == Keys.Tab || key == (Keys.Shift | Keys.Tab)) return base.ProcessCmdKey(ref message, key);
+                if (!Capturing || key == Keys.Tab || key == (Keys.Shift | Keys.Tab))
+                    return base.ProcessCmdKey(ref message, key);
                 if (key == Keys.Escape) { Escape(); return true; }
                 var choice = Shortcut.FromKeys(key);
                 if (choice.IsValid) Change(choice);

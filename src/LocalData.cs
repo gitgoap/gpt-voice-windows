@@ -9,6 +9,7 @@ namespace GPTVoiceWindows
     {
         public uint HotkeyModifiers { get; set; }
         public uint HotkeyKey { get; set; }
+        public bool HoldToTalk { get; set; }
         public bool AutoPaste { get; set; }
         public bool BottomPill { get; set; }
         public bool Sounds { get; set; }
@@ -20,6 +21,7 @@ namespace GPTVoiceWindows
         {
             HotkeyModifiers = Shortcut.Default.Modifiers;
             HotkeyKey = Shortcut.Default.Key;
+            HoldToTalk = true;
             AutoPaste = true;
         }
 

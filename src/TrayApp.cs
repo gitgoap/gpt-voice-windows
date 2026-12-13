@@ -98,6 +98,12 @@ namespace GPTVoiceWindows
             recorder.Tick += delegate {
                 try
                 {
+                    Shortcut heldShortcut = current.ReleaseShortcut;
+                    if (heldShortcut != null && !heldShortcut.IsHeld(Windows.KeyDown))
+                    {
+                        Stop();
+                        return;
+                    }
                     microphone.Poll();
                     pill.Sample(stopwatch.Elapsed, microphone.Level);
                     if (stopwatch.Elapsed.TotalSeconds >= microphone.LimitSeconds) Stop();
@@ -162,8 +168,16 @@ namespace GPTVoiceWindows
                 shortcutTest.Stop();
                 Feedback("Shortcut received.");
             }
-            else if (microphone != null) Stop();
-            else Start(settings.Visible && settings.ContainsFocus);
+            else if (microphone != null)
+            {
+                if (current.ReleaseShortcut == null) Stop();
+            }
+            else
+            {
+                Shortcut heldShortcut = prefs.HoldToTalk ? messages.Registered : null;
+                if (heldShortcut == null || heldShortcut.IsHeld(Windows.KeyDown))
+                    Start(settings.Visible && settings.ContainsFocus, heldShortcut);
+            }
         }
 
         private async void Connect()
@@ -204,7 +218,7 @@ namespace GPTVoiceWindows
                 session != null, false);
         }
 
-        private void Start(bool practice)
+        private void Start(bool practice, Shortcut heldShortcut = null)
         {
             if (request != null || delivering || quitting) return;
             if (signIn != null) { Feedback("Finish ChatGPT sign-in before dictating."); return; }
@@ -216,14 +230,15 @@ namespace GPTVoiceWindows
                 return;
             }
             shortcutTest.Stop();
-            var take = new Take { Practice = practice, Target = new PasteTarget() };
+            var take = new Take { Practice = practice, Target = new PasteTarget(), ReleaseShortcut = heldShortcut };
             current = take;
             try { microphone = new Microphone(); }
             catch (InvalidOperationException error) { Fail(error.Message, "Microphone unavailable"); return; }
             retry = null;
             settings.SetRetry(false);
             settings.SetPracticeActive(practice);
-            Feedback("Recording. Press " + prefs.Shortcut + " again or select Stop.");
+            Feedback(heldShortcut == null ? "Recording. Press " + prefs.Shortcut + " again or select Stop." :
+                "Recording. Release " + heldShortcut + " to transcribe.");
             pill.Present(take.Target.Foreground, prefs, "00:00", true, false);
             stopwatch.Restart();
             recorder.Start();
@@ -403,6 +418,7 @@ namespace GPTVoiceWindows
         private sealed class Take
         {
             internal PasteTarget Target;
+            internal Shortcut ReleaseShortcut;
             internal bool Practice;
             internal byte[] Wave;
         }

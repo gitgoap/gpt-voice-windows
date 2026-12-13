@@ -2,7 +2,7 @@
 
 [Download for Windows](../../releases/latest/download/GPT-Voice-Windows-Setup.exe) · [Privacy](docs/PRIVACY.md) · [MIT license](LICENSE)
 
-ChatGPT dictation from the Windows notification area. Press a shortcut, speak, then press it again to put the transcript in your active text field. Use it with T3 Code, Codex CLI, your editor, or another app. You decide when to submit.
+ChatGPT dictation from the Windows notification area. Hold a shortcut while you speak. Release it to send the recording to ChatGPT and put the transcript in your active text field. Use it with T3 Code, Codex CLI, your editor, or another app. You decide when to submit the text.
 
 GPT Voice Windows is a Windows port of [GPT Voice for Mac](https://github.com/entropyconquers/gpt-voice). It reuses your ChatGPT sign-in through Codex. You can get started without an API key.
 
@@ -20,15 +20,19 @@ You need 64-bit Windows 10 22H2 or Windows 11, a microphone, internet access, an
 
 The installer is unsigned. Windows may show a SmartScreen prompt when you open it.
 
+To update an existing copy, quit GPT Voice Windows from the tray and run the new installer.
+
 ## Use GPT Voice
 
 1. Put the cursor where you want the text.
-2. Press **Ctrl + Alt + Space** and speak.
-3. Press the shortcut again or select **Stop** on the recording pill.
+2. Hold **Ctrl + Alt + Space** while you speak.
+3. Release the shortcut. GPT Voice sends the audio to ChatGPT automatically.
 
 The pill shows input level and elapsed time, and you can cancel from it while recording or transcribing. For manual paste, turn off **Paste automatically** in Settings, then press **Ctrl + V** after recording. Use **Copy last transcript** from the tray if automatic paste is unavailable or the clipboard changed.
 
-Open the tray icon to change the shortcut, test it, choose System, Light or Dark appearance, select one of seven accent colors, or move the pill to the bottom of the screen. Recording sounds and launch at sign-in are optional and start off.
+To use a different key combination, open GPT Voice from the tray and select **Settings → Change shortcut**. Press the new combination to save it, then use **Test shortcut** to confirm it works. Turn off **Hold to talk** if you prefer pressing once to start and again to transcribe.
+
+In Settings you can choose System, Light or Dark appearance, select one of seven accent colors, or move the pill to the bottom of the screen. Recording sounds and launch at sign-in are optional and start off.
 
 **History** shows successful transcriptions, their times, and the destination app when Windows can identify it. You can copy or delete an entry or clear all history.
 
@@ -49,6 +53,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Installer
 The installer is `dist\GPT-Voice-Windows-Setup.exe`. When publishing, add this file to a GitHub Release to activate the download link at the top. Change `VERSION` before building the next release.
 
 ## Questions
+
+**Which transcription model does it use?** GPT Voice sends audio to ChatGPT’s dictation service. OpenAI selects the speech-to-text model on its servers and does not publish an exact model name for this endpoint. [OpenAI’s dictation FAQ](https://help.openai.com/en/articles/12168547-voice-dictation-faq)
 
 **Does it work with every ChatGPT plan?** Access depends on the account and the transcription service. Audio is sent to ChatGPT, so dictation requires internet access.
 

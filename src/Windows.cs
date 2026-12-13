@@ -41,6 +41,15 @@ namespace GPTVoiceWindows
             return new Shortcut(mods, (uint)(keys & Keys.KeyCode));
         }
 
+        internal bool IsHeld(Func<Keys, bool> keyDown)
+        {
+            return keyDown((Keys)Key) &&
+                ((Modifiers & Control) == 0 || keyDown(Keys.ControlKey)) &&
+                ((Modifiers & Alt) == 0 || keyDown(Keys.Menu)) &&
+                ((Modifiers & Shift) == 0 || keyDown(Keys.ShiftKey)) &&
+                ((Modifiers & Win) == 0 || keyDown(Keys.LWin) || keyDown(Keys.RWin));
+        }
+
         public override string ToString()
         {
             var name = new StringBuilder();
