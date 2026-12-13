@@ -17,6 +17,8 @@ $versionFile = Join-Path $dist 'Version.g.cs'
 [assembly: System.Reflection.AssemblyTitle("GPT Voice Windows")]
 [assembly: System.Reflection.AssemblyProduct("GPT Voice Windows")]
 [assembly: System.Reflection.AssemblyDescription("ChatGPT dictation in the Windows notification area")]
+[assembly: System.Reflection.AssemblyCompany("gitgoap")]
+[assembly: System.Reflection.AssemblyCopyright("Windows port copyright (c) 2026 gitgoap")]
 [assembly: System.Reflection.AssemblyVersion("$version.0")]
 [assembly: System.Reflection.AssemblyFileVersion("$version.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]

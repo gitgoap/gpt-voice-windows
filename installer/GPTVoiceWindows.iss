@@ -2,7 +2,11 @@
 AppId={{230278AC-A621-455F-8684-35FF17441F35}
 AppName=GPT Voice Windows
 AppVersion={#AppVersion}
+AppPublisher=gitgoap
+AppPublisherURL=https://github.com/gitgoap/gpt-voice-windows
 VersionInfoVersion={#AppVersion}
+VersionInfoCompany=gitgoap
+VersionInfoCopyright=Windows port copyright (c) 2026 gitgoap
 DefaultDirName={localappdata}\Programs\GPT Voice Windows
 PrivilegesRequired=lowest
 MinVersion=10.0.19045

@@ -73,4 +73,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Installer
 
 The installer is `dist\GPT-Voice-Windows-Setup.exe`. The static site lives in `docs/` and can be opened locally or served over HTTP. [Release and GitHub Pages instructions](PUBLISH.md)
 
-[MIT license](LICENSE) · [Third-party credits](THIRD_PARTY_NOTICES.md)
+## License and credit
+
+The original Windows-port work is available under the [GPT Voice Windows Attribution License](LICENSE). When sharing a covered copy or adaptation, including one made with an AI agent, give this credit where recipients can see it.
+
+> GPT Voice Windows by gitgoap — https://github.com/gitgoap/gpt-voice-windows
+
+Put the credit in the README, accompanying documentation, an About or Credits screen, or the page offering the copy. For shared code excerpts, put it alongside the code. Keep the license and the [upstream and third-party notices](THIRD_PARTY_NOTICES.md).
+
+The underlying GPT Voice project is MIT licensed. Earlier releases of this Windows port, including [v0.2.0](https://github.com/gitgoap/gpt-voice-windows/releases/tag/v0.2.0), were distributed under MIT and can still be used under those terms.
