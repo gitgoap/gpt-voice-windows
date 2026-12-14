@@ -87,6 +87,47 @@ button, summary { cursor: pointer; }
 .button.ink:hover { background: color-mix(in srgb, var(--ink) 87%, var(--bg)); }
 .button.small { min-height: 36px; padding-inline: 14px; font-size: 13px; }
 .button.github { width: 36px; padding: 0; }
+.button.download {
+  position: relative;
+  transition: background 140ms, border-color 140ms, transform 190ms ease-out, box-shadow 190ms ease-out;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .button.download:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px #0003;
+  }
+  /* Keep the pointer over the button when it lifts from its bottom edge. */
+  .button.download:hover::after { content: ""; position: absolute; inset: 0 0 -2px; border-radius: inherit; }
+  .button.download:active { transform: translateY(1px); box-shadow: none; }
+}
+.star-button {
+  --star-size: 18px;
+  --star-gap: 9px;
+  gap: var(--star-gap);
+}
+.star-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--star-gap);
+  transform: translateX(calc((var(--star-size) + var(--star-gap)) / 2));
+  transition: transform 200ms ease-out;
+}
+.star-icon {
+  width: var(--star-size);
+  color: #eba313;
+  text-align: center;
+  font: var(--star-size)/1 "Segoe UI Symbol", sans-serif;
+  opacity: 0;
+  transform: translateX(-4px) rotate(-26deg) scale(.35);
+  transition: opacity 140ms ease-out, transform 180ms ease-out;
+}
+.star-button:is(:hover, :focus-visible) { background: var(--panel); border-color: var(--line-strong); }
+.star-button:is(:hover, :focus-visible) .star-label { transform: none; }
+.star-button:is(:hover, :focus-visible) .star-icon {
+  opacity: 1;
+  transform: rotate(8deg);
+  transition: opacity 140ms ease-out, transform 320ms cubic-bezier(.2, 1.5, .5, 1);
+}
 
 .hero { text-align: center; padding-top: clamp(25px, 4vh, 43px); padding-bottom: clamp(34px, 6vw, 84px); }
 .hero-mark { width: 52px; height: 52px; margin: 0 auto 15px; filter: drop-shadow(0 8px 16px #0003); }
