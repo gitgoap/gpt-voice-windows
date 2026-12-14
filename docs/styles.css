@@ -112,11 +112,10 @@ button, summary { cursor: pointer; }
   transform: translateX(calc((var(--star-size) + var(--star-gap)) / 2));
   transition: transform 200ms ease-out;
 }
-.star-icon {
+.star-button .star-icon {
   width: var(--star-size);
+  height: var(--star-size);
   color: #eba313;
-  text-align: center;
-  font: var(--star-size)/1 "Segoe UI Symbol", sans-serif;
   opacity: 0;
   transform: translateX(-4px) rotate(-26deg) scale(.35);
   transition: opacity 140ms ease-out, transform 180ms ease-out;
@@ -267,6 +266,7 @@ kbd { display: inline-block; font: 560 12px var(--display); padding: 2px 5px; ba
   .hero { padding-top: 33px; }
   .actions .button { min-height: 44px; padding-inline: 14px; font-size: 12px; }
   .actions .button svg { width: 14px; height: 14px; }
+  .actions .star-button { --star-size: 14px; }
   .demo { margin-top: 26px; }
   .stage { min-height: 298px; border-radius: 19px; }
   .work-window { margin-top: 22px; width: calc(100% - 28px); }
