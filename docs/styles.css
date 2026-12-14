@@ -207,6 +207,10 @@ kbd { display: inline-block; font: 560 12px var(--display); padding: 2px 5px; ba
 .footer-inner { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
 .footer p { margin-top: 5px; color: var(--muted); font-size: 12px; }
 .footer-links { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+.donate { flex-basis: 100%; }
+.donate summary { width: fit-content; color: var(--muted); font-size: 13px; }
+.donate summary:hover { color: var(--ink); }
+.donate p { margin-left: 15px; }
 
 @media (max-width: 850px) {
   .header-inner { gap: 22px; }

@@ -200,8 +200,7 @@ namespace GPTVoiceWindows
 
         internal static bool Paste()
         {
-            if (KeyDown(Keys.ControlKey) || KeyDown(Keys.Menu) || KeyDown(Keys.ShiftKey) || KeyDown(Keys.V) ||
-                KeyDown(Keys.LWin) || KeyDown(Keys.RWin)) return false;
+            if (ModifiersDown || KeyDown(Keys.V)) return false;
 
             Input[] keys = { Keystroke(Keys.ControlKey, false), Keystroke(Keys.V, false),
                 Keystroke(Keys.V, true), Keystroke(Keys.ControlKey, true) };
@@ -211,7 +210,39 @@ namespace GPTVoiceWindows
                 Input[] release = { Keystroke(Keys.V, true), Keystroke(Keys.ControlKey, true) };
                 SendInput((uint)release.Length, release, Marshal.SizeOf(typeof(Input)));
             }
-            return sent == keys.Length;
+            return sent >= 2; // The paste chord was already sent, even if a key-up needed repair.
+        }
+
+        internal static bool ModifiersDown
+        {
+            get
+            {
+                return KeyDown(Keys.ControlKey) || KeyDown(Keys.Menu) || KeyDown(Keys.ShiftKey) ||
+                    KeyDown(Keys.LWin) || KeyDown(Keys.RWin);
+            }
+        }
+
+        internal static DeliveryResult InsertText(string text)
+        {
+            // Keep the input queue bounded. The clipboard path handles longer recordings.
+            if (ModifiersDown || text.Length == 0 || text.Length > 8192) return DeliveryResult.ReadyToCopy;
+
+            const uint unicode = 4, keyUp = 2;
+            var inputs = new Input[text.Length * 2];
+            for (int i = 0; i < text.Length; i++)
+            {
+                inputs[2 * i] = new Input { Type = 1, Data = new InputData {
+                    Keyboard = new KeyboardInput { Scan = text[i], Flags = unicode } } };
+                inputs[2 * i + 1] = new Input { Type = 1, Data = new InputData {
+                    Keyboard = new KeyboardInput { Scan = text[i], Flags = unicode | keyUp } } };
+            }
+
+            uint sent = SendInput((uint)inputs.Length, inputs, Marshal.SizeOf(typeof(Input)));
+            if (sent == inputs.Length) return DeliveryResult.TextSent;
+            if (sent == 0) return DeliveryResult.ReadyToCopy;
+            if ((sent & 1) != 0)
+                SendInput(1, new[] { inputs[sent] }, Marshal.SizeOf(typeof(Input)));
+            return DeliveryResult.PartialText;
         }
 
         internal static string OneLine(string text)

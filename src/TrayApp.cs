@@ -315,36 +315,32 @@ namespace GPTVoiceWindows
         private async Task Deliver(PasteTarget target, string transcript)
         {
             lastTranscript = transcript;
-            string result = "Ready to copy";
-            string appName = null;
-            using (var clipboard = new ClipboardLease(messages.Handle))
+            var delivery = await TranscriptDelivery.Send(messages.Handle, target, transcript, prefs.AutoPaste);
+            string label;
+            string detail;
+            switch (delivery)
             {
-                if (target.ClipboardUnchanged)
-                {
-                    string singleLine = Windows.OneLine(transcript);
-                    if (prefs.AutoPaste && target.StillFocused && singleLine.Length > 0)
-                    {
-                        if (clipboard.TryWrite(target.ClipboardVersion, singleLine, true))
-                        {
-                            if (target.StillFocused && Windows.Paste())
-                            {
-                                result = "Paste sent";
-                                appName = target.AppName();
-                                await Task.Delay(750);
-                                clipboard.Restore();
-                            }
-                            else if (clipboard.TryWrite(clipboard.WrittenVersion, transcript, false)) result = "Copied";
-                        }
-                    }
-                    else if (clipboard.TryWrite(target.ClipboardVersion, transcript, false)) result = "Copied";
-                }
+                case DeliveryResult.PasteSent:
+                    label = "Paste sent"; detail = "Paste sent."; break;
+                case DeliveryResult.TextSent:
+                    label = "Text sent"; detail = "Text sent to the active field."; break;
+                case DeliveryResult.PartialText:
+                    label = "Text partly sent"; detail = "Text partly sent. The full transcript is available in History."; break;
+                case DeliveryResult.Copied:
+                    label = "Copied"; detail = "Transcript copied. Press Ctrl + V in your app."; break;
+                default:
+                    label = "Ready to copy";
+                    string reason = !prefs.AutoPaste ? "The clipboard changed or was busy." :
+                        !target.StillFocused ? "The original field lost focus." : "Windows could not insert the transcript.";
+                    detail = reason + " Select Copy last transcript from the tray.";
+                    break;
             }
-            data.Entries.Insert(0, new HistoryEntry { TimeUtc = DateTime.UtcNow, Text = transcript, Delivery = result, App = appName });
+            string appName = delivery == DeliveryResult.PasteSent || delivery == DeliveryResult.TextSent ? target.AppName() : null;
+            data.Entries.Insert(0, new HistoryEntry { TimeUtc = DateTime.UtcNow, Text = transcript, Delivery = label, App = appName });
             data.SaveHistory();
             settings.RefreshHistory();
-            Feedback(result == "Ready to copy" ? "Transcript ready. Select Copy last transcript from the tray." :
-                result == "Copied" ? "Transcript copied. Press Ctrl + V in your app." : "Paste sent.");
-            pill.Present(target.Foreground, prefs, result == "Copied" ? "Copied · Ctrl + V" : result, false, false);
+            Feedback(detail);
+            pill.Present(target.Foreground, prefs, delivery == DeliveryResult.Copied ? "Copied · Ctrl + V" : label, false, false);
         }
 
         private void Copy(string text)

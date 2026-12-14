@@ -20,4 +20,14 @@ The website builds directly from the checked-in HTML, CSS, JavaScript, and asset
 4. Attach `dist\GPT-Voice-Windows-Setup.exe` and keep the filename unchanged so the website and README can download it.
 5. Publish the release and test the **Download for Windows** button.
 
+## Sign Windows releases
+
+With a publicly trusted code-signing certificate in your Windows Current User certificate store and SignTool from the Windows SDK, run the following command.
+
+~~~powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Installer -SigningThumbprint YOUR_CERT_THUMBPRINT -SignTool 'C:\path\to\signtool.exe'
+~~~
+
+The build signs the app before packaging, signs the installer, and verifies both signatures and timestamps. SmartScreen can still warn about signed downloads while they build reputation. [Microsoft’s SmartScreen guidance](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation)
+
 [GitHub Pages documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) · [GitHub Releases documentation](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository)

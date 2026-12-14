@@ -31,7 +31,7 @@ To update, quit GPT Voice Windows from the tray and run the new setup. The insta
 
 Use **Shortcut → Change shortcut** to choose your keys and **Test shortcut** to check them. Turn off **Hold to talk** to press once to record and again to transcribe.
 
-If you prefer manual paste, turn off **Paste automatically into the active app** and use **Ctrl + V**. If the target or clipboard changes during recording, use **Copy last transcript** from the tray to recover the result.
+If you prefer manual paste, turn off **Paste automatically into the active app** and use **Ctrl + V**. With automatic paste on, GPT Voice can insert text directly into the original field when the clipboard is busy or changes during recording. **Ready to copy** means the transcript is saved and automatic insertion or copying was unavailable. Use **Copy last transcript** from the tray or copy it from **History**.
 
 <details>
 <summary>See the shortcut settings</summary>

@@ -1,9 +1,31 @@
 param(
     [switch]$Installer,
-    [string]$InnoCompiler
+    [string]$InnoCompiler,
+    [ValidatePattern('^[a-fA-F0-9]{40}$')]
+    [string]$SigningThumbprint,
+    [string]$SignTool
 )
 
 $ErrorActionPreference = 'Stop'
+if ($SigningThumbprint -and !$SignTool) {
+    $command = Get-Command signtool.exe -ErrorAction SilentlyContinue
+    if (!$command) { throw 'Install Windows SDK SignTool or provide its path with -SignTool.' }
+    $SignTool = $command.Source
+}
+if ($SignTool -and !$SigningThumbprint) { throw 'Provide the signing certificate thumbprint with -SigningThumbprint.' }
+
+function Add-ReleaseSignature([string]$Path) {
+    if (!$SigningThumbprint) { return }
+    & $SignTool sign /sha1 $SigningThumbprint /fd SHA256 /tr 'https://timestamp.digicert.com' /td SHA256 $Path
+    if ($LASTEXITCODE -ne 0) { throw "Signing failed for $Path." }
+    & $SignTool verify /pa /tw $Path
+    if ($LASTEXITCODE -ne 0) { throw "Signature verification failed for $Path." }
+    $signature = Get-AuthenticodeSignature -LiteralPath $Path
+    if ($signature.Status -ne 'Valid' -or !$signature.TimeStamperCertificate) {
+        throw "Expected a trusted, timestamped signature for $Path."
+    }
+}
+
 $src = Join-Path $PSScriptRoot 'src'
 $dist = Join-Path $PSScriptRoot 'dist'
 $version = (Get-Content -LiteralPath (Join-Path $PSScriptRoot 'VERSION') -Raw).Trim()
@@ -32,6 +54,7 @@ $compilerFlags = @('/nologo', '/target:winexe', '/platform:anycpu', '/optimize+'
     "/win32manifest:$src\app.manifest", "/win32icon:$src\gptvoice.ico", "/out:$exe")
 & $csc $compilerFlags $references $files $versionFile
 if ($LASTEXITCODE -ne 0) { throw 'App build failed.' }
+Add-ReleaseSignature $exe
 Write-Host "Built $exe"
 
 if ($Installer) {
@@ -48,4 +71,5 @@ if ($Installer) {
     if (!$InnoCompiler) { throw 'Install Inno Setup or provide -InnoCompiler with the path to ISCC.exe.' }
     & $InnoCompiler "/DAppVersion=$version" "/O$dist" (Join-Path $PSScriptRoot 'installer\GPTVoiceWindows.iss')
     if ($LASTEXITCODE -ne 0) { throw 'Installer build failed.' }
+    Add-ReleaseSignature (Join-Path $dist 'GPT-Voice-Windows-Setup.exe')
 }
