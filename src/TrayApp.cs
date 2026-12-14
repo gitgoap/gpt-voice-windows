@@ -16,6 +16,12 @@ namespace GPTVoiceWindows
         [STAThread]
         private static void Main(string[] args)
         {
+            if (args.Length == 2 && args[0] == "--close-for-upgrade")
+            {
+                Environment.ExitCode = UpgradeShutdown.Close(args[1]);
+                return;
+            }
+
             bool first;
             using (var instance = new Mutex(false, @"Local\GPTVoiceWindows-230278ac-a621-455f-8684-35ff17441f35", out first))
             {
@@ -83,6 +89,7 @@ namespace GPTVoiceWindows
             };
 
             messages.OpenRequested = Open;
+            messages.UpgradeRequested = Quit;
             messages.Pressed = Pressed;
             settings.SignIn = Connect;
             settings.Practice = delegate { if (microphone != null) Stop(); else Start(true); };

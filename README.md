@@ -21,7 +21,7 @@
 2. If GPT Voice finds an existing file-backed Codex session, it can reuse it. Otherwise, select **Sign in with ChatGPT**. GPT Voice downloads OpenAI’s sign-in helper if needed, then opens your browser to finish signing in.
 3. Select **Try a recording** in **Overview**. If Windows blocks recording, open **Microphone settings** and enable microphone access for desktop apps.
 
-To update, quit GPT Voice Windows from the tray and run the new setup. The installer is unsigned, so Windows may show a SmartScreen prompt.
+To update, run the new setup file. Select **Yes** to close and remove the older version, then select **Install** to finish the update. Setup keeps your preferences, transcript history, and sign-in. The installer is unsigned, so Windows may show a SmartScreen prompt.
 
 ## Dictate
 

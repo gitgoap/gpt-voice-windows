@@ -64,9 +64,10 @@ namespace GPTVoiceWindows
     internal sealed class TrayMessages : NativeWindow, IDisposable
     {
         private static readonly uint OpenMessage = Windows.RegisterWindowMessage("GPTVoiceWindows.ShowSettings");
+        internal static readonly uint UpgradeMessage = Windows.RegisterWindowMessage("GPTVoiceWindows.CloseForUpgrade");
         private int id;
         internal Shortcut Registered { get; private set; }
-        internal Action Pressed, OpenRequested;
+        internal Action Pressed, OpenRequested, UpgradeRequested;
 
         internal TrayMessages()
         {
@@ -98,6 +99,7 @@ namespace GPTVoiceWindows
         {
             if (message.Msg == 0x0312 && message.WParam.ToInt32() == id && Pressed != null) Pressed();
             else if (message.Msg == OpenMessage && OpenRequested != null) OpenRequested();
+            else if (message.Msg == UpgradeMessage && UpgradeRequested != null) UpgradeRequested();
             else base.WndProc(ref message);
         }
 
